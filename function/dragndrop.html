@@ -264,12 +264,27 @@
                 box-shadow: 0 0 0 3px #12140f;
             }
 
-            .drag-clone {
+            .answer.touch-source {
+                opacity: .35;
+            }
+
+            .answer.drag-clone {
                 position: fixed;
                 z-index: 1000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 margin: 0;
+                border: 1px solid rgba(18, 20, 15, .18);
+                border-radius: 12px;
+                background: #f5f2ec;
+                color: #12140f;
+                box-shadow: 0 12px 28px rgba(0, 0, 0, .24);
+                cursor: grabbing;
+                opacity: .98;
                 pointer-events: none;
                 transform: rotate(2deg) scale(1.04);
+                transition: none;
             }
 
             .drop-hover {
@@ -733,7 +748,9 @@
 
                 const rect = answer.getBoundingClientRect();
                 const clone = answer.cloneNode(true);
+                clone.classList.remove("selected");
                 clone.classList.add("drag-clone");
+                answer.classList.add("touch-source");
                 clone.style.left = rect.left + "px";
                 clone.style.top = rect.top + "px";
                 clone.style.width = rect.width + "px";
@@ -760,6 +777,7 @@
                     document.removeEventListener("pointercancel", end);
                     clearDropHover();
                     clone.remove();
+                    answer.classList.remove("touch-source");
                     tryDrop(answer, activeTarget);
                 }
 
