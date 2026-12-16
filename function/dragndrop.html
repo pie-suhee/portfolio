@@ -1,253 +1,799 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>드래그 앤 드롭</title>
+        <title>DRAG N DROP | 인터랙션 포트폴리오</title>
     <style>
-        body {
+            *, *::before, *::after {
+                box-sizing: border-box;
+            }
+
+            html {
+                background: #10110f;
+            }
+
+            body {
             margin: 0;
             padding: 0;
+                min-height: 100vh;
+                background: #10110f;
+                color: #f5f2ec;
+                font-family: Arial, "Noto Sans KR", sans-serif;
+                line-height: 1.5;
         }
 
-        .dp_flex {
+            .page {
+                min-height: 100vh;
+                padding: 0 24px 48px;
+            }
+
+            .header {
             display: flex;
+                align-items: center;
+                justify-content: space-between;
+                max-width: 1100px;
+                min-height: 72px;
+                margin: 0 auto;
+                border-bottom: 1px solid #30322c;
+            }
+
+            .brand,
+            .back-link {
+                color: inherit;
+                text-decoration: none;
+            }
+
+            .brand {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: .12em;
+            }
+
+            .back-link {
+                color: #b6b8b0;
+                font-size: 13px;
+            }
+
+            .intro,
+            .demo,
+            .explanation {
+                width: 100%;
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+
+            .intro {
+                padding: 76px 0 52px;
+            }
+
+            .eyebrow,
+            .step {
+                color: #c5f06f;
+                font-size: 11px;
+                letter-spacing: .14em;
+            }
+
+            .intro h1 {
+                margin: 18px 0 0;
+                font-size: clamp(38px, 7vw, 72px);
+                line-height: 1;
+                font-weight: 750;
+                letter-spacing: -.06em;
+            }
+
+            .description {
+                max-width: 640px;
+                margin: 18px 0 0;
+                color: #b6b8b0;
+                font-size: 16px;
+                line-height: 1.8;
+                word-break: keep-all;
+            }
+
+            .meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 18px;
+                margin-top: 28px;
+                font-size: 12px;
+            }
+
+            .meta span {
+                color: #85877f;
+            }
+
+            .meta strong {
+                color: #e4e6dc;
+                font-weight: 500;
+            }
+
+            .demo {
+                background: #272a24;
+                min-height: 420px;
+            }
+
+            .dragndrop {
+                min-height: 420px;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 220px;
+                align-items: stretch;
+            }
+
+            .quiz-side {
+                display: flex;
+                flex-direction: column;
             justify-content: center;
-            align-items: center;
+                padding: clamp(24px, 5vw, 56px);
         }
 
-        section + section {
-            margin-top: 100px;
+            .quiz-side h2 {
+                margin: 18px 0 0;
+                max-width: 580px;
+                font-size: clamp(28px, 5vw, 56px);
+                line-height: 1.08;
+                letter-spacing: -.06em;
         }
 
-        /* 드래그 앤 드롭 S: */
-        .answer_box {
-            position: relative;
-            z-index: 100;
+            .quiz-box {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-top: 42px;
         }
-        
+
+            .block {
+                width: clamp(78px, 9vw, 96px);
+                height: clamp(78px, 9vw, 96px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid #4b4f43;
+                border-radius: 50%;
+                background: #191a17;
+                color: #d7ddc9;
+                font-size: clamp(20px, 3vw, 30px);
+                font-weight: 700;
+                position: relative;
+            }
+
+            .block + .block::before {
+                content: "";
+                position: absolute;
+                left: -13px;
+                width: 12px;
+                height: 1px;
+                background: #4b4f43;
+            }
+
+            .txt-container,
+            .placeholder {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .droppable {
+                background: transparent;
+                color: #c5f06f;
+            }
+
+            .drop-slot {
+                border: 1px dashed #c5f06f;
+                background: transparent;
+            }
+
+            .drop-slot .txt-container {
+                border: 0;
+                border-radius: 50%;
+            }
+
+            .placeholder {
+                width: 42px;
+                height: 42px;
+                border: 1px solid rgba(197, 240, 111, .22);
+                border-radius: 50%;
+                color: #c5f06f;
+                font-size: 18px;
+            }
+
+            .options-side {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: #c5f06f;
+                color: #12140f;
+                border-radius: 32px 0 0 32px;
+            }
+
+            .options-label {
+                margin-bottom: 18px;
+                color: #515c3a;
+                font-size: 10px;
+                letter-spacing: .16em;
+            }
+
         .answer_list {
             display: flex;
-            position: relative;
+                flex-direction: column;
+                gap: 10px;
         }
-        
+
         .quiz_correct .answer,
         .answer_list .answer {
-            border-radius: 20px;
-            background-color: #bedaff;
-            width: 133px;
-            height: 75px;
-            
+                width: 140px;
+                height: 68px;
             display: flex;
             justify-content: center;
             align-items: center;
-            cursor: pointer;
+                border: 1px solid rgba(18, 20, 15, .18);
+                border-radius: 12px;
+                background: #f5f2ec;
+                color: #12140f;
+                font-size: 20px;
+                font-weight: 700;
+                cursor: grab;
+                user-select: none;
+                touch-action: none;
+                -webkit-tap-highlight-color: transparent;
+                transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
         }
-        
+
+            .answer_list .answer:hover {
+                background: #fff;
+                transform: translateX(-4px);
+                box-shadow: 8px 8px 0 rgba(18, 20, 15, .12);
+            }
+
         .answer_list .answer.disabled {
-            background-color: rgba(217, 217, 218, 1) !important;
-            color: rgba(180, 179, 180, 1) !important;
+                background: rgba(245, 242, 236, .38) !important;
+                color: rgba(18, 20, 15, .42) !important;
+                cursor: default;
+                box-shadow: none;
         }
-        
-        .answer_list .answer + .answer {
-            margin-left: 20px;
-        }
-        
-        .quiz_box {
-            width: 100%;
-            height: 100%;
-            margin-top: 50px;
-        }
-        
-        .quiz_box .block {
-            width: 144px;
-            height: 97px;
-            border: 4px solid rgba(190, 218, 255, 1);
-            border-radius: 15px;
-            position: relative;
-        }
-        
-        .quiz_box .block + .block {
-            margin-left: 30px;
-        }
-        
-        .quiz_box .block + .block::after {
-            content: "";
-            width: 30px;
-            height: 4px;
-            background-color: rgba(190, 218, 255, 1);
-            position: absolute;
-            top: 50%;
-            left: -4px;
-            transform: translate(-100%, -50%);
-        }
-        
-        .quiz_box .txt_container {
-            width: 100%;
-            height: 100%;
-        }
-        
-        .quiz_select_wrap {
-            margin-top: 50px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .quiz_select_wrap .answer_list .answer {
-            width: 150px;
-            height: 85px;
-            border-radius: 15px;
-        }
-        
-        .quiz_select_wrap .answer_list .answer + .answer {
-            margin-left: 50px;
-        }
-        /* 드래그 앤 드롭 E: */
+
+            .answer.pointerNone {
+                pointer-events: none;
+            }
+
+            .answer.selected {
+                background: #fff;
+                box-shadow: 0 0 0 3px #12140f;
+            }
+
+            .drag-clone {
+                position: fixed;
+                z-index: 1000;
+                margin: 0;
+                pointer-events: none;
+                transform: rotate(2deg) scale(1.04);
+            }
+
+            .drop-hover {
+                box-shadow: 0 0 0 5px rgba(197, 240, 111, .12);
+                background: #303725;
+            }
+
+            .drop-slot:has(.drop-hover) {
+                border-style: solid;
+                background: #303725;
+            }
+
+            .drop-slot.completed-slot {
+                border-style: solid;
+                border-color: #c5f06f;
+                background: #c5f06f;
+                color: #12140f;
+            }
+
+            .drop-miss {
+                animation: drop-miss .28s ease-in-out;
+            }
+
+            @keyframes drop-miss {
+                25% { transform: translateX(-7px); }
+                50% { transform: translateX(7px); }
+                75% { transform: translateX(-4px); }
+            }
+
+            .explanation {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 16px 28px;
+                padding-top: 38px;
+            }
+
+            .explanation p {
+                flex: 1 1 460px;
+                margin: 0;
+                color: #b6b8b0;
+                font-size: 14px;
+                line-height: 1.8;
+            }
+
+            .explanation strong {
+                color: #f5f2ec;
+            }
+
+            .back-link:focus-visible,
+            .brand:focus-visible {
+                outline: 2px solid #c5f06f;
+                outline-offset: 4px;
+            }
+
+            @media (max-width: 700px) {
+                .page {
+                    padding: 0 18px 36px;
+                }
+
+                .header {
+                    min-height: 64px;
+                }
+
+                .brand {
+                    font-size: 11px;
+                }
+
+                .back-link {
+                    max-width: 145px;
+                    text-align: right;
+                    font-size: 12px;
+                }
+
+                .intro {
+                    padding: 56px 0 36px;
+                }
+
+                .intro h1 {
+                    font-size: clamp(36px, 13vw, 48px);
+                }
+
+                .description {
+                    font-size: 14px;
+                }
+
+                .meta {
+                    gap: 6px 14px;
+                }
+
+                .demo,
+                .dragndrop {
+                    min-height: 520px;
+                }
+
+                .dragndrop {
+                    grid-template-columns: 1fr;
+                    grid-template-rows: 1fr 160px;
+                }
+
+                .quiz-side {
+                    padding: 24px;
+                    min-width: 0;
+                }
+
+                .quiz-side h2 {
+                    font-size: clamp(24px, 8vw, 30px);
+                }
+
+                .quiz-box {
+                    gap: 8px;
+                    margin-top: 28px;
+                    width: 100%;
+                    justify-content: center;
+                }
+
+                .block {
+                    width: calc((100vw - 76px) / 4);
+                    max-width: 82px;
+                    height: calc((100vw - 76px) / 4);
+                    max-height: 82px;
+                    border-radius: 50%;
+                    font-size: 18px;
+                }
+
+                .block + .block::before {
+                    left: -9px;
+                    width: 8px;
+                }
+
+                .options-side {
+                    border-radius: 24px 24px 0 0;
+                }
+
+                .options-label {
+                    margin-bottom: 8px;
+                }
+
+                .answer_list {
+                    flex-direction: row;
+                    gap: 8px;
+                }
+
+                .answer_list .answer {
+                    width: 82px;
+                    height: 54px;
+                    font-size: 17px;
+                }
+
+                .answer_list .answer:hover {
+                    transform: translateY(-3px);
+                }
+            }
+
+            @media (max-width: 480px) {
+                .page {
+                    padding: 0 12px 28px;
+                }
+
+                .header {
+                    min-height: 58px;
+                }
+
+                .intro {
+                    padding: 44px 0 28px;
+                }
+
+                .eyebrow,
+                .step {
+                    font-size: 10px;
+                }
+
+                .quiz-side {
+                    padding: 20px 14px;
+                }
+
+                .quiz-side h2 br {
+                    display: none;
+                }
+
+                .demo,
+                .dragndrop {
+                    min-height: 500px;
+                }
+
+                .dragndrop {
+                    grid-template-rows: 1fr 148px;
+                }
+
+                .block {
+                    width: calc((100vw - 52px) / 4);
+                    max-width: 72px;
+                    height: calc((100vw - 52px) / 4);
+                    max-height: 72px;
+                    font-size: 16px;
+                }
+
+                .quiz-box {
+                    gap: 6px;
+                }
+
+                .block + .block::before {
+                    left: -7px;
+                    width: 6px;
+                }
+
+                .options-side {
+                    overflow: hidden;
+                }
+
+                .answer_list {
+                    width: 100%;
+                    justify-content: center;
+                    gap: 6px;
+                }
+
+                .answer_list .answer {
+                    width: min(84px, 28vw);
+                    height: 52px;
+                }
+
+                .explanation {
+                    gap: 10px;
+                    padding-top: 28px;
+                }
+            }
+
+            @media (max-width: 350px) {
+                .brand {
+                    letter-spacing: .08em;
+                }
+
+                .back-link {
+                    max-width: 118px;
+                }
+
+                .quiz-side h2 {
+                    font-size: 22px;
+                }
+
+                .block {
+                    max-width: 64px;
+                    max-height: 64px;
+                }
+
+                .answer_list .answer {
+                    min-width: 0;
+                    font-size: 15px;
+                }
+            }
+
+            @media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
+                .intro {
+                    padding: 34px 0 24px;
+                }
+
+                .demo,
+                .dragndrop {
+                    min-height: 340px;
+                }
+
+                .dragndrop {
+                    grid-template-columns: 1fr 180px;
+                    grid-template-rows: 340px;
+                }
+
+                .quiz-side {
+                    justify-content: center;
+                    padding: 18px 24px;
+                }
+
+                .quiz-side h2 {
+                    margin-top: 10px;
+                    font-size: 24px;
+                }
+
+                .quiz-box {
+                    margin-top: 18px;
+                }
+
+                .block {
+                    width: 68px;
+                    height: 68px;
+                }
+
+                .options-side {
+                    border-radius: 24px 0 0 24px;
+                }
+
+                .answer_list {
+                    flex-direction: column;
+                }
+
+                .answer_list .answer {
+                    width: 112px;
+                    height: 48px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .answer_list .answer {
+                    transition: none;
+                }
+            }
         </style>
 </head>
 <body>
-    <div id="wrap">
-        <section class="dragndrop">
-            <h1 class="dp_flex">Drag N Drop</h1>
-            <div class="quiz_box dp_flex">
-                <div class="block block1 dp_flex"><span>5</span></div>
-                <div class="block block2 dp_flex"><span>10</span></div>
-                <div class="block block3 dp_flex"><div class="txt_container txt_container1 dp_flex"><span>?</span></div></div>
-                <div class="block block4 dp_flex"><div class="txt_container txt_container2 dp_flex"><span>?</span></div></div>
-            </div>
-            <div class="quiz_select_wrap"></div>
-        </section>
+        <div id="wrap" class="page">
+            <header class="header">
+                <a class="brand" href="https://2026portfolio-virid.vercel.app/">MOTION LAB</a>
+                <a class="back-link" href="https://2026portfolio-virid.vercel.app/">← Back to portfolio</a>
+            </header>
+
+            <main>
+                <section class="intro">
+                    <p class="eyebrow">INTERACTION 04</p>
+                    <h1>Drag N Drop</h1>
+                    <p class="description">패턴을 읽고 순서에 맞는 카드를 빈칸으로 옮겨 보세요. 마우스와 터치 모두 가능한 드래그 앤 드롭 인터랙션입니다.</p>
+                    <div class="meta">
+                        <span>TYPE <strong>Interaction</strong></span>
+                        <span>INPUT <strong>Drag & Drop</strong></span>
+                    </div>
+                </section>
+
+                <section class="demo">
+                    <div class="dragndrop">
+                        <div class="quiz-side">
+                            <p class="step">01 — COMPLETE THE PATTERN</p>
+                            <h2>다음 숫자를 찾아서<br>순서에 맞게 놓아주세요.</h2>
+                            <div class="quiz-box">
+                                <div class="block block1"><span>5</span></div>
+                                <div class="block block2"><span>10</span></div>
+                                <div class="block block3 drop-slot"><div class="txt-container txt-container1"><span class="placeholder">?</span></div></div>
+                                <div class="block block4 drop-slot"><div class="txt-container txt-container2"><span class="placeholder">?</span></div></div>
+                            </div>
+                        </div>
+                        <aside class="options-side">
+                            <p class="options-label">DRAG THE NUMBER</p>
+                            <div class="quiz_select_wrap"></div>
+                        </aside>
+                    </div>
+                </section>
+
+                <section class="explanation">
+                    <p><strong>Drag N Drop.</strong> 사용자의 포인터 위치를 따라 요소를 이동하고, 목표 영역과의 일치 여부를 검증하는 인터랙션입니다.</p>
+                </section>
+            </main>
     </div>
 </body>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-<script defer src="./touchdnd.js"></script>
 <script>
-    let dragStartFlag = false;
+    (function () {
+        const optionsWrap = document.querySelector(".quiz_select_wrap");
+        const targets = [
+            { element: document.querySelector(".txt-container1"), answer: "1" },
+            { element: document.querySelector(".txt-container2"), answer: "2" }
+        ];
+        const values = [
+            { label: "15", answer: "1" },
+            { label: "20", answer: "2" },
+            { label: "25", answer: "3" }
+        ];
 
-    // 드래그 할 경우 함수
-    const dregFn = () => {
-        $(".draggable")
-            .draggable()
-            .on("draggable:start", function (droppp, drag) {
-                if (!dragStartFlag) {
-                    dragStartFlag = true;
+        let completed = 0;
+        let selectedAnswer = null;
+
+        targets.forEach((target) => {
+            target.element.dataset.answer = target.answer;
+            target.element.classList.add("droppable");
+        });
+
+        optionsWrap.innerHTML =
+            '<div class="answer_list">' +
+            values.map((value) =>
+                '<div class="answer draggable" draggable="true" data-answer="' +
+                value.answer +
+                '">' +
+                value.label +
+                "</div>"
+            ).join("") +
+            "</div>";
+
+        const answers = Array.from(document.querySelectorAll(".answer.draggable"));
+
+        function clearDropHover() {
+            document.querySelectorAll(".drop-hover").forEach((element) => {
+                element.classList.remove("drop-hover");
+            });
+        }
+
+        function selectAnswer(answer) {
+            if (answer.classList.contains("disabled")) return;
+            answers.forEach((item) => item.classList.remove("selected"));
+            selectedAnswer = answer;
+            answer.classList.add("selected");
+        }
+
+        function missTarget(target) {
+            target.classList.remove("drop-miss");
+            void target.offsetWidth;
+            target.classList.add("drop-miss");
+            setTimeout(() => target.classList.remove("drop-miss"), 300);
+        }
+
+        function tryDrop(answer, target) {
+            if (!answer || !target || answer.classList.contains("disabled")) return false;
+
+            if (answer.dataset.answer === target.dataset.answer) {
+                target.innerHTML = "<span>" + answer.textContent.trim() + "</span>";
+                const slot = target.closest(".drop-slot");
+                if (slot) {
+                    slot.classList.remove("drop-slot");
+                    slot.classList.add("completed-slot");
+                }
+                target.classList.remove("droppable");
+                target.classList.remove("drop-hover");
+                answer.classList.remove("selected");
+                answer.classList.add("disabled", "pointerNone");
+                answer.draggable = false;
+                selectedAnswer = null;
+                completed++;
+
+                if (completed === 2) {
+                    answers.forEach((item) => {
+                        item.classList.add("disabled");
+                        item.draggable = false;
+                    });
+                    document.querySelector(".options-label").textContent = "PATTERN COMPLETE";
+                }
+                return true;
+            }
+
+            missTarget(target);
+            return false;
+        }
+
+        answers.forEach((answer) => {
+            answer.addEventListener("click", () => selectAnswer(answer));
+
+            answer.addEventListener("dragstart", (event) => {
+                if (answer.classList.contains("disabled")) {
+                    event.preventDefault();
+                    return;
+                }
+                selectAnswer(answer);
+                answer.classList.add("dragging");
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", answer.dataset.answer);
+            });
+
+            answer.addEventListener("dragend", () => {
+                answer.classList.remove("dragging");
+                clearDropHover();
+            });
+
+            answer.addEventListener("pointerdown", (event) => {
+                if (event.pointerType === "mouse" || answer.classList.contains("disabled")) return;
+
+                event.preventDefault();
+                selectAnswer(answer);
+
+                const rect = answer.getBoundingClientRect();
+                const clone = answer.cloneNode(true);
+                clone.classList.add("drag-clone");
+                clone.style.left = rect.left + "px";
+                clone.style.top = rect.top + "px";
+                clone.style.width = rect.width + "px";
+                clone.style.height = rect.height + "px";
+                document.body.appendChild(clone);
+
+                const offsetX = event.clientX - rect.left;
+                const offsetY = event.clientY - rect.top;
+                let activeTarget = null;
+
+                function move(event) {
+                    clone.style.left = event.clientX - offsetX + "px";
+                    clone.style.top = event.clientY - offsetY + "px";
+
+                    clearDropHover();
+                    const hit = document.elementFromPoint(event.clientX, event.clientY);
+                    activeTarget = hit ? hit.closest(".txt-container.droppable") : null;
+                    if (activeTarget) activeTarget.classList.add("drop-hover");
                 }
 
-                $(".draggable").removeClass("dragging");      
-                $(this).addClass("dragging");
-                $(".draggable:not(.dragging)").css("pointer-events", "").css("transform", "");
-            })
-            .on("draggable:stop", function (droppp, drag) {
-                $(this).removeClass('dragging');
+                function end(event) {
+                    document.removeEventListener("pointermove", move);
+                    document.removeEventListener("pointerup", end);
+                    document.removeEventListener("pointercancel", end);
+                    clearDropHover();
+                    clone.remove();
+                    tryDrop(answer, activeTarget);
+                }
+
+                document.addEventListener("pointermove", move);
+                document.addEventListener("pointerup", end);
+                document.addEventListener("pointercancel", end);
             });
-    };
-
-    //드롭 할 경우 함수
-    const dropppFn = () => {
-    $(".droppable")
-        .droppable({ disabled: false })
-        .on("droppable:drop", function (droppp, drag) {
-            let dragAnswer = drag.item[0].dataset.val;
-            let answer = droppp.currentTarget.dataset.val;
-            if (answer === dragAnswer) {
-                $(droppp.currentTarget).find(".placeholder").css("display", "none");
-            } else {
-                return false;
-            }
-            drag.item.addClass("pointerNone");
         });
-    };
 
-    // 드래그 드롭 초기화
-    const quizDragDropSetInit = () => {
-        dragStartFlag = false;
-        $(".droppable")
-            .droppable({ disabled: true })
-            .off("droppable:drop")
-            .removeClass("droppable");
-        $(".draggable")
-            .draggable({ disabled: true })
-            .off("draggable:start")
-            .off("draggable:stop")
-            .removeClass("draggable disabled");
-        $(".answer_list.active").remove();
-    };
+        targets.forEach((target) => {
+            const element = target.element;
 
-    // 멀티 드래그 드롭 세팅
-    const quizMultiDragDropSetOn = (dropList, dropListEl, dropArr) => {
-        quizDragDropSetInit();
+            element.addEventListener("dragover", (event) => {
+                if (!element.classList.contains("droppable")) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                element.classList.add("drop-hover");
+            });
 
-        setTimeout(() => {
-            if (dropArr.length > 0) {
-            let html = '<div class="answer_list">';
-            for (let i = 0; i < dropArr.length; i++) {
-                html +=
-                '<div class="answer answer' +
-                (i + 1) +
-                ' draggable" data-val="' +
-                (i + 1) +
-                '">' +
-                dropArr[i] +
-                "</div>";
-            }
-            html += "</div>";
+            element.addEventListener("dragleave", () => {
+                element.classList.remove("drop-hover");
+            });
 
-            dropListEl.html(html);
-            dregFn();
-            }
+            element.addEventListener("drop", (event) => {
+                event.preventDefault();
+                const draggedAnswer = document.querySelector(".answer.dragging");
+                tryDrop(draggedAnswer, element);
+                clearDropHover();
+            });
 
-            if (dropList.length > 0) {
-            for (let i = 0; i < dropList.length; i++) {
-                $(dropList[i].dropEl)
-                .addClass("droppable")
-                .attr("data-val", dropList[i].correct)
-                .html('<div class="placeholder">?</div>');
-            }
-            }
-
-            dropppFn();
-        }, 100);
-    };
-
-    // 드래그 드롭 정답일 경우
-    const quizDragDropSetCorrect = (correctEl, isHidden = false) => {
-        $(".droppable").find(".placeholder").remove();
-        $(".droppable")
-            .droppable({ disabled: true })
-            .off("droppable:drop")
-            .removeClass("droppable");
-        $(".draggable")
-            .draggable({ disabled: true })
-            .off("draggable:start")
-            .off("draggable:stop")
-            .removeClass("draggable")
-            .addClass("disabled");
-
-        if (isHidden) {
-            $(".answer_list.active").remove();
-        } else {
-            $(".answer_list").removeClass("active");
-        }
-    };
-
-    stepDropList = [
-        {
-            dropEl: '.txt_container1',
-            correct: 1
-        },
-        {
-            dropEl: '.txt_container2',
-            correct: 2
-        },
-    ];
-
-    stepDropArr = [15, 20, 25];
-    
-    $(window).on('load', function() {
-        quizMultiDragDropSetOn(stepDropList, $('.quiz_select_wrap'), stepDropArr);  
-    });
+            element.addEventListener("click", () => {
+                if (selectedAnswer) tryDrop(selectedAnswer, element);
+            });
+        });
+    })();
 </script>
 </html>
